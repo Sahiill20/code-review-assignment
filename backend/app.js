@@ -20,7 +20,7 @@ app.get('/', (req, res) => {
 
 async function main() {
   try {
-    await mongoose.connect('mongodb://localhost/code-review-assistant');
+    await mongoose.connect(process.env.DB_URL);
     console.log("MongoDB connected");
 
     app.listen(3000, () => {
