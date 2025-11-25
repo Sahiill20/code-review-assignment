@@ -1,0 +1,330 @@
+
+        :root {
+            --primary: #2563eb;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .main-section {
+            margin-top: 10vh; 
+            text-align: center;
+            width: 100%;
+            max-width: 700px;
+            padding: 20px;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #2563eb, #9333ea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 40px;
+        }
+
+        /* The Chat/Upload Bar */
+        .input-container {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 15px 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            transition: transform 0.2s;
+            border: 1px solid #e2e8f0;
+        }
+
+        .input-container:focus-within {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* The File Upload Icon */
+        .upload-btn-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            cursor: pointer;
+            margin-right: 15px;
+        }
+
+        .upload-icon {
+            font-size: 24px;
+            color: var(--primary);
+            padding: 8px;
+            border-radius: 50%;
+            background: #eff6ff;
+            transition: background 0.2s;
+        }
+        
+        .upload-btn-wrapper:hover .upload-icon { background: #dbeafe; }
+
+        
+        .text-input {
+            flex-grow: 1;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            font-family: inherit;
+            resize: none; 
+            height: 24px;
+            overflow: hidden;
+        }
+
+        /* The Send Button */
+        .send-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 20px;
+            margin-left: 10px;
+        }
+        .send-btn:hover { color: var(--primary); }
+
+
+        /* --- 2. The History Section (Dashboard) --- */
+        .history-section {
+        width: 100%;
+        max-width: 900px; /* Wider for slider */
+        margin-top: 60px;
+        padding: 20px;
+        overflow: hidden;
+        }
+
+        .section-header {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-main);
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        /* History Cards */
+        .history-grid {
+            display: flex;             /* Flex instead of Grid */
+            gap: 20px;
+            overflow-x: auto;          /* Scroll sideways */
+            padding-bottom: 20px;
+            scroll-snap-type: x mandatory;
+        }
+
+        .history-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+            
+            /* Fixed size for slider */
+            min-width: 260px;
+            max-width: 260px;
+            scroll-snap-align: start;
+        }
+
+        .history-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary);
+        }
+
+        .file-name { font-weight: 600; display: block; margin-bottom: 5px; }
+        .file-date { font-size: 0.85rem; color: var(--text-muted); }
+        
+        /* Status Badges */
+        .score-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        .score-good { background: #dcfce7; color: #166534; }
+        .score-bad { background: #fee2e2; color: #991b1b; }
+        
+        /* --- MODAL STYLES --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(2px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 800px;
+            height: 85vh;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-btn {
+            background: none; border: none; font-size: 28px; cursor: pointer; color: #64748b;
+        }
+
+        #modalBody {
+            padding: 30px;
+            overflow-y: auto;
+            flex-grow: 1;
+            line-height: 1.6;
+        }
+
+        .modal-footer {
+            padding: 15px;
+            border-top: 1px solid #e2e8f0;
+            text-align: right;
+            background: #f8fafc;
+            border-radius: 0 0 16px 16px;
+        }
+
+        .print-btn {
+            background: var(--primary); color: white;
+            padding: 10px 20px; border: none;
+            border-radius: 8px; cursor: pointer; font-weight: 600;
+        }
+
+        /* Hide everything but modal when printing */
+       /* --- PRINT FIXES --- */
+@media print {
+    /* 1. Hide the website background */
+    body * { visibility: hidden; }
+    
+    /* 2. Show the modal and its children */
+    #reportModal, #reportModal * { visibility: visible; }
+
+    /* 3. CRITICAL: Reset positioning and height */
+    #reportModal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: auto;       /* Allow it to grow as long as needed */
+        overflow: visible;  /* Disable scrollbars for the printer */
+        background: white;
+        z-index: 9999;
+    }
+
+    .modal-content {
+        box-shadow: none;   /* Remove shadow to save ink */
+        border: none;
+        width: 100%;
+        max-width: 100%;    /* Use full paper width */
+        height: auto !important; /* Override the 85vh limit */
+        overflow: visible !important; /* Let text flow to next page */
+        display: block;     /* Remove flex to prevent layout issues */
+    }
+
+    /* 4. Ensure the body expands */
+    #modalBody {
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0;
+    }
+
+    /* 5. Hide buttons */
+    .close-btn, .print-btn, .modal-header { 
+        display: none; 
+    }
+    
+    /* 6. Add a nice title for the paper */
+    .modal-content::before {
+        content: "Code Review Report";
+        font-size: 24px;
+        font-weight: bold;
+        display: block;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+}
+                
+/* --- MARKDOWN CONTENT STYLES --- */
+/* This targets the div where the AI text goes */
+#modalBody {
+    font-family: 'Segoe UI', -apple-system, sans-serif; /* Clean, standard font */
+    font-size: 16px;      /* Base size (prevents "too small" text) */
+    line-height: 1.6;     /* Good readability */
+    color: #1e293b;       /* Dark grey, easy on eyes */
+}
+
+/* Force EVERYTHING to wrap (No horizontal scroll) */
+#modalBody * {
+    overflow-wrap: break-word; 
+    word-wrap: break-word;
+    max-width: 100%;      /* Ensure nothing is wider than the box */
+}
+
+/* Fix Code Blocks (The main cause of horizontal scroll) */
+#modalBody pre {
+    background: #f1f5f9;  /* Light grey background */
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    
+    /* CRITICAL: Wrap code lines instead of scrolling */
+    white-space: pre-wrap; 
+    word-break: break-all; 
+    
+    font-family: 'Courier New', monospace;
+    font-size: 14px;      /* Code slightly smaller than text */
+    margin: 15px 0;
+}
+
+/* Make Headings consistent */
+#modalBody h1, #modalBody h2, #modalBody h3 {
+    margin-top: 25px;
+    margin-bottom: 15px;
+    color: #0f172a;
+    border-bottom: 1px solid #e2e8f0; /* Divider line under headers */
+    padding-bottom: 5px;
+}
+
+/* Make lists look neat */
+#modalBody ul, #modalBody ol {
+    padding-left: 25px;
+    margin-bottom: 15px;
+}

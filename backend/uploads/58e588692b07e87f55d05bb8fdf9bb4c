@@ -1,0 +1,86 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+class disjointSet{
+    vector<int>parent;
+    vector<int>rank;
+    vector<int>size;
+
+    public:
+    disjointSet(int n){
+        rank.resize(n+1, 0);
+        parent.resize(n+1);
+        size.resize(n+1);
+        
+
+        for(int i = 0; i <= n; i++){
+            parent[i] = i;
+            size[i] = 1;
+        }
+    }
+        int findUltimatePar(int node){
+            if(parent[node] == node){
+                return node;
+            }
+           return parent[node] = findUltimatePar(parent[node]);
+        }
+
+        void unionByRank(int u, int v){
+            int ultiOfu = findUltimatePar(u);
+            int ultiOfv = findUltimatePar(v);
+
+            if(ultiOfu == ultiOfv)return;
+
+            if(rank[ultiOfu] > rank[ultiOfv]){
+                parent[ultiOfv] = ultiOfu;
+            }
+            else if(rank[ultiOfu] < rank[ultiOfv]){
+                parent[ultiOfu] = ultiOfv;
+            }
+            else{
+                parent[ultiOfu] = ultiOfv;
+                rank[ultiOfu]++;
+            }
+        }
+
+        void unionBySize(int u, int v){
+            int ultiOfu = findUltimatePar(u);
+            int ultiOfv = findUltimatePar(v);
+
+            if(ultiOfu == ultiOfv)return;
+
+            if(size[ultiOfu] > size[ultiOfv]){
+                parent[ultiOfv] = ultiOfu;
+                size[ultiOfu] += size[ultiOfv];
+            }
+            else{
+                parent[ultiOfu] = ultiOfv;
+                size[ultiOfv] += size[ultiOfu];
+            }
+        }
+};
+
+int main(){
+    disjointSet ds(7);
+    ds.unionByRank(1,2);
+    ds.unionByRank(2,3);
+    ds.unionByRank(4,5);
+    ds.unionByRank(6,7);
+    ds.unionByRank(5,6);
+    ds.unionByRank(1,2);
+
+    if(ds.findUltimatePar(3) == ds.findUltimatePar(7)){
+        cout<<"same"<<endl;
+    }
+    else{
+        cout<<"Not same"<<endl;
+    }
+
+    ds.unionByRank(3,7);
+    if(ds.findUltimatePar(3) == ds.findUltimatePar(7)){
+        cout<<"same"<<endl;
+    }
+    else{
+        cout<<"Not same"<<endl;
+    }
+}

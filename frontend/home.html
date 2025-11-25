@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Review Assistant</title>
+    <link rel="stylesheet" href="home.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+
+    <div class="main-section">
+        <div class="title">Code Review Assistant</div>
+        <div class="subtitle">Drop your code below. Get instant, AI-powered feedback.</div>
+
+        <form class="input-container">
+            <div class="upload-btn-wrapper">
+                <span class="upload-icon">+</span>
+            </div>
+            
+            <input type="text" class="text-input" placeholder="Upload a file or paste code here..." />
+            
+            <button type="button" class="send-btn">➤</button>
+        </form>
+    </div>
+
+    <div class="history-section">
+        <div class="section-header">Recent Reviews</div>
+        
+        <div class="history-grid">
+            <div class="history-card">
+                <span class="file-name">auth_controller.js</span>
+                <span class="file-date">2 hours ago</span>
+                <span class="score-badge score-bad">Score: 4/10</span>
+                <p style="font-size: 0.9rem; color: #64748b; margin-top: 10px;">
+                    ⚠️ Critical Security Issue found in login...
+                </p>
+            </div>
+
+            <div class="history-card">
+                <span class="file-name">utils_helper.py</span>
+                <span class="file-date">Yesterday</span>
+                <span class="score-badge score-good">Score: 9/10</span>
+                <p style="font-size: 0.9rem; color: #64748b; margin-top: 10px;">
+                    ✅ Clean code. Good modularity.
+                </p>
+            </div>
+
+            <div class="history-card">
+                <span class="file-name">database_connect.cpp</span>
+                <span class="file-date">Nov 18, 2025</span>
+                <span class="score-badge score-good">Score: 8/10</span>
+                <p style="font-size: 0.9rem; color: #64748b; margin-top: 10px;">
+                    ℹ️ Minor memory leak optimization...
+                </p>
+            </div>
+        </div>
+    </div>
+    <div id="reportModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Code Analysis Report</h2>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div id="modalBody" class="markdown-body"></div>
+            <div class="modal-footer">
+                <button class="print-btn" onclick="window.print()">🖨️ Save as PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allReports = []; 
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = '.js,.py,.cpp,.java,.html,.css,.ts';
+        
+        const uploadWrapper = document.querySelector('.upload-btn-wrapper');
+        const sendBtn = document.querySelector('.send-btn');
+        const historyGrid = document.querySelector('.history-grid');
+        const inputField = document.querySelector('.text-input');
+
+        // Handle File Selection
+        uploadWrapper.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                inputField.value = `📄 Selected: ${fileInput.files[0].name}`;
+            }
+        });
+
+        // Handle Send
+        sendBtn.addEventListener('click', async () => {
+            if (!fileInput.files[0]) {
+                alert("Please select a file first!");
+                return;
+            }
+
+            inputField.value = "🧠 Gemini is thinking... (This takes ~20s)";
+            sendBtn.disabled = true;
+            sendBtn.style.opacity = "0.5";
+
+            const formData = new FormData();
+            formData.append('codeFile', fileInput.files[0]);
+
+            try {
+                const response = await fetch('/api/analyze', { method: 'POST', body: formData });
+                const data = await response.json();
+
+                if (data.error) throw new Error(data.error);
+
+                // Add to local list and open immediately
+                allReports.unshift(data);
+                viewReport(data._id);
+                loadHistory(); // Refresh slider background
+                inputField.value = "";
+
+            } catch (err) {
+                alert("Error: " + err.message);
+                inputField.value = ""; 
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.style.opacity = "1";
+            }
+        });
+
+        // Load History
+        async function loadHistory() {
+            try {
+                const res = await fetch('/api/history');
+                allReports = await res.json();
+
+                historyGrid.innerHTML = ''; // Clear existing
+
+                allReports.forEach(report => {
+                    const card = document.createElement('div');
+                    card.className = 'history-card';
+                    card.onclick = () => viewReport(report._id);
+                    card.innerHTML = `
+                        <span class="file-name">${report.filename}</span>
+                        <span class="file-date">${new Date(report.createdAt).toLocaleDateString()}</span>
+                        <span class="score-badge ${report.score >= 7 ? 'score-good' : 'score-bad'}">
+                            Score: ${report.score}/10
+                        </span>
+                        <p style="font-size: 0.9rem; color: #64748b; margin-top: 10px;">
+                            Click to view report...
+                        </p>
+                    `;
+                    historyGrid.appendChild(card);
+                });
+            } catch (err) { console.error(err); }
+        }
+
+        // View Report Function
+        function viewReport(id) {
+            const report = allReports.find(r => r._id === id);
+            if (!report) return;
+            document.getElementById('modalTitle').innerText = `Report: ${report.filename}`;
+            document.getElementById('modalBody').innerHTML = marked.parse(report.aiResponse);
+            document.getElementById('reportModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('reportModal').style.display = 'none';
+        }
+
+        // Close on outside click
+        window.onclick = function(event) {
+            if (event.target === document.getElementById('reportModal')) closeModal();
+        }
+
+        // Init
+        loadHistory();
+    </script>
+</body>
+</html>
