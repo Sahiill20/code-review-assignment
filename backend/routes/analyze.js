@@ -2,14 +2,11 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const fs = require('fs');
-// CORRECT IMPORT (From your working project)
 const { GoogleGenAI } = require('@google/genai'); 
 const Report = require('../models/reportModel'); 
 
-// 1. Configure Multer
 const upload = multer({ dest: 'uploads/' });
 
-// 2. Configure Gemini (New SDK Syntax)
 const genAI = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY
 });
@@ -20,12 +17,8 @@ router.post('/analyze', upload.single('codeFile'), async (req, res) => {
             return res.status(400).json({ error: 'No file uploaded' });
         }
 
-        // A. Read the file
         const fileContent = fs.readFileSync(req.file.path, 'utf-8');
 
-        // B. The "Magic" Prompt
-        // We put the prompt logic here instead of systemInstruction for simplicity in file reviews,
-        // but you can separate it if you prefer.
         const finalPrompt = `
             You are a Senior Code Reviewer. Analyze the following code:
             ${fileContent}
@@ -40,9 +33,8 @@ router.post('/analyze', upload.single('codeFile'), async (req, res) => {
             SCORE: 8/10
         `;
 
-        // C. Call Gemini (Using the syntax from your Healbot project)
         const result = await genAI.models.generateContent({
-            model: "gemini-2.5-flash", // Using the Thinking model you wanted
+            model: "gemini-2.5-flash",
             contents: [{
                 role: 'user',
                 parts: [{ text: finalPrompt }]
@@ -53,10 +45,8 @@ router.post('/analyze', upload.single('codeFile'), async (req, res) => {
             }
         });
 
-        // D. Extract Response (Using the path from your project)
         const responseText = result.candidates?.[0]?.content?.parts?.[0]?.text || "Error: No response generated.";
         
-        // E. Extract Score & Save
         const scoreMatch = responseText.match(/SCORE:\s*(\d+)\/10/);
         const score = scoreMatch ? parseInt(scoreMatch[1]) : 0;
 
@@ -68,7 +58,6 @@ router.post('/analyze', upload.single('codeFile'), async (req, res) => {
         });
         await newReport.save();
 
-        // F. Cleanup
         fs.unlinkSync(req.file.path);
         res.json(newReport);
 
@@ -78,7 +67,7 @@ router.post('/analyze', upload.single('codeFile'), async (req, res) => {
     }
 });
 
-// --- HISTORY ROUTE (Unchanged) ---
+
 router.get('/history', async (req, res) => {
     try {
         const reports = await Report.find().sort({ createdAt: -1 }).limit(10);
