@@ -232,7 +232,7 @@
        /* --- PRINT FIXES --- */
 @media print {
     /* 1. Hide the website background */
-    body * { visibility: hidden; }
+    body * { visibility: hidden; } 
     
     /* 2. Show the modal and its children */
     #reportModal, #reportModal * { visibility: visible; }
